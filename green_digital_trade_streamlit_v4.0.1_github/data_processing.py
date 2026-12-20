@@ -2,20 +2,30 @@
 数据处理模块 (data_processing.py)
 负责加载 1,200 条官方基准校准数据，执行时间序列排序、分贸易场景聚合、滑动窗口与滞后特征构建。
 """
+from pathlib import Path
 import pandas as pd
 import numpy as np
 
+BASE_DIR = Path(__file__).resolve().parent
 OFFICIAL_SOURCES = {
     "贸易流量基准": "UN Comtrade & Eurostat (ext_st_eu27_2020sitc)",
     "CBAM默认排放值与加价规则": "EU Implementing Regulation (EU) 2025/2621 & IR (EU) 2026/1740",
     "国内碳市场扩围依据": "中国生态环境部《全国碳排放权交易市场2025、2026年度钢铁、水泥、铝冶炼行业配额总量和分配方案》",
     "研究方法论": "vom Brocke et al. (2009) SLR五步框架 & Cooper (1988) 六维分类学"
 }
-
 def load_raw_data(path="green_digital_trade_raw_1200.csv"):
-    df = pd.read_csv(path)
-    df["日期"] = pd.to_datetime(df["日期"])
-    return df
+    p = Path(path)
+    candidates = [
+        p,
+        BASE_DIR / p.name,
+        Path.cwd() / "green_digital_trade_streamlit_v4.0.1_github" / p.name,
+    ]
+    for c in candidates:
+        if c.exists():
+            df = pd.read_csv(c)
+            df["日期"] = pd.to_datetime(df["日期"])
+            return df
+    raise FileNotFoundError(f"未找到数据文件: {[str(x) for x in candidates]}")
 
 def process_by_scenario_and_time(df: pd.DataFrame, sector_filter=None, scenario_filter=None, window=3):
     """按分贸易场景与时间顺序排序，构建移动平均与滞后特征"""
