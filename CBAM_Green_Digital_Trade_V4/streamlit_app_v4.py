@@ -196,7 +196,8 @@ elif page == "3. 模型原理与实现":
         unsafe_allow_html=True,
     )
 
-    st.latex(r"F_{k,m}(\mathbf{x}) = F_{k,m-1}(\mathbf{x}) + u \cdot h_{k,m}(\mathbf{x}), \quad r_{i,k,m} = -rac{\partial L(y_{i,k}, F_{k,m-1}(\mathbf{x}_i))}{\partial F_{k,m-1}(\mathbf{x}_i)}")
+    st.latex(r"F_{k,m}(\mathbf{x}) = F_{k,m-1}(\mathbf{x}) + 
+u \cdot h_{k,m}(\mathbf{x}), \quad r_{i,k,m} = -rac{\partial L(y_{i,k}, F_{k,m-1}(\mathbf{x}_i))}{\partial F_{k,m-1}(\mathbf{x}_i)}")
 
 # ---------- 页面 4：履约成果展示 ----------
 elif page == "4. 履约成果展示":
