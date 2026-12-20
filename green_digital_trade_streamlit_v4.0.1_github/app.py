@@ -7,15 +7,19 @@ import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
 import seaborn as sns
+import sys
+from pathlib import Path
 
+BASE_DIR = Path(__file__).resolve().parent
+if str(BASE_DIR) not in sys.path:
+    sys.path.insert(0, str(BASE_DIR))
 from data_processing import load_raw_data, process_by_scenario_and_time, OFFICIAL_SOURCES
 from model_pipeline import train_and_evaluate, FEATURE_COLS, TARGET_COLS
 from forecasting import load_forecast_data, custom_scenario_simulation
 
-# 1. 页面配置与苹果风淡黄色简约大气视觉设计 (含灵动岛导航)
+# 1. 页面配置
 st.set_page_config(
     page_title="绿色数字贸易多指标预测系统 V4.0.1",
-    page_icon="🌿",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -75,8 +79,8 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 # 加载基础数据
-raw_df = load_raw_data("green_digital_trade_raw_1200.csv")
-forecast_df = load_forecast_data("cbam_future_5year_forecast_2027_2031.csv")
+raw_df = load_raw_data(BASE_DIR / "green_digital_trade_raw_1200.csv")
+forecast_df = load_forecast_data(BASE_DIR / "cbam_future_5year_forecast_2027_2031.csv")
 
 # 侧边栏：图表替代导航 + 模型超参数 + 左下角版本信息
 with st.sidebar:
