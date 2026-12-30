@@ -195,10 +195,3 @@ def run_multioutput_ml_analysis(
         "fig_heatmap": fig_heatmap,
         "fig_fit": fig_fit
     }
-
-
-res = run_multioutput_ml_analysis()
-display(res["metrics_df"])
-display(res["importance_df"])
-display(res["fig_heatmap"])
-display(res["fig_fit"])
