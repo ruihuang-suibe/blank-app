@@ -2,7 +2,10 @@ import streamlit as st
 import pandas as pd
 from gbdt_prediction_module import run_multioutput_ml_analysis
 from scenario_tradeoff_module import run_scenario_tradeoff_simulation
+from pathlib import Path
 
+APP_DIR = Path(__file__).resolve().parent
+DEFAULT_CSV_PATH = str(APP_DIR / "green_trade_processed_dataset.csv")
 st.set_page_config(
     page_title="绿色数字贸易跨境履约多指标预测与综述平台",
     page_icon="🌿",
@@ -80,7 +83,12 @@ with st.sidebar:
     st.divider()
     st.header("⚙️ 全局仿真参数调节")
     with st.expander("📊 模块一超参数（清洗数据与模型）", expanded=(page == "📈 3. 模块一：多指标预测与特征归因")):
-        processed_csv_path = st.text_input("清洗后数据集路径", value="green_trade_processed_dataset.csv")
+        raw_csv_input = st.text_input("清洗后数据集路径", value=DEFAULT_CSV_PATH)
+        resolved_csv_path = (
+            raw_csv_input
+            if Path(raw_csv_input).is_absolute()
+            else str(APP_DIR / raw_csv_input)
+        )
         test_size = st.slider("测试集比例", min_value=0.10, max_value=0.40, value=0.20, step=0.05)
         gbdt_n_estimators = st.slider("GBDT 决策树数量 (n_estimators)", min_value=50, max_value=500, value=220, step=10)
         gbdt_learning_rate = st.slider("GBDT 学习率 (learning_rate)", min_value=0.01, max_value=0.20, value=0.06, step=0.01)
@@ -142,7 +150,7 @@ def cached_module_1(
 
 try:
     res_m1 = cached_module_1(
-        processed_csv_path,
+        resolved_csv_path,
         test_size,
         gbdt_n_estimators,
         gbdt_learning_rate,
@@ -380,7 +388,7 @@ elif page == "🧠 2. Multi-Output GBDT 模型介绍":
 # ==============================================================================
 elif page == "📈 3. 模块一：多指标预测与特征归因":
     st.header("📈 模块一：Multi-Output GBDT 多指标联合预测与特征贡献归因")
-    st.caption(f"当前数据源：{processed_csv_path}。可在左侧边栏展开「模块一超参数」调整测试集比例及 GBDT/RF/Ridge 超参数。")
+    st.caption(f"当前数据源：{resolved_csv_path}。可在左侧边栏展开「模块一超参数」调整测试集比例及 GBDT/RF/Ridge 超参数。")
 
     gbdt_metrics = res_m1["metrics_df"][res_m1["metrics_df"]["对比模型"] == "Multi-Output GBDT (核心模型)"]
     cols = st.columns(4)
